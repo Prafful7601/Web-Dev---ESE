@@ -1,0 +1,99 @@
+/* index.css - the only stylesheet in the app */
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f4f7;
+  margin: 0;
+  padding: 40px 16px;
+}
+
+/* White box in the middle of the page */
+.card {
+  max-width: 420px;
+  margin: 0 auto;
+  background: white;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 24px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box; /* padding stays inside the width */
+}
+
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  background: #3b82f6;
+  color: white;
+  cursor: pointer;
+}
+
+/* Button that looks like a link (used for the Login/Register toggle) */
+button.link {
+  background: none;
+  color: #3b82f6;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.error {
+  color: #dc2626;
+}
+
+/* Title + Logout on one line */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Input + Add button on one line */
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.row input {
+  margin-bottom: 0;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+li input {
+  width: auto;
+  margin: 0;
+}
+
+li span {
+  flex: 1; /* title takes up the remaining space */
+}
+
+/* Completed tasks get a line through them */
+.done {
+  text-decoration: line-through;
+  color: #999;
+}
