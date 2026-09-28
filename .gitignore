@@ -1,0 +1,11 @@
+# Installed libraries (recreated by "npm install")
+node_modules/
+
+# Secret settings - copy server/.env.example to server/.env instead
+.env
+
+# Local SQLite database file (created automatically when the server starts)
+*.db
+
+# Mac system files
+.DS_Store
