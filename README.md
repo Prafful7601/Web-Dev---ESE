@@ -7,7 +7,7 @@ Nobody else can see your tasks, only you.
 
 ## 🚀 How to run it (do this first)
 
-You need **Node.js** installed (version 22 or newer). Open **two** terminal windows.
+You need **Node.js** installed (version 22.9 or newer). Open **two** terminal windows.
 
 **Terminal 1: start the backend (the kitchen)**
 ```bash
@@ -17,6 +17,9 @@ cp .env.example .env   # only needed the first time (creates the settings file)
 npm start
 ```
 You should see: `Server running at http://localhost:4000`
+
+You don't need a Turso account to run it on your computer. If `TURSO_DATABASE_URL` is empty in `server/.env`,
+the server keeps your data in a local file, `server/tasks.db`, which it creates automatically.
 
 **Terminal 2: start the frontend (the waiter)**
 ```bash
@@ -44,7 +47,7 @@ Think of the app as a restaurant:
 |---|---|---|
 | 🧑‍🍳 **Waiter**: takes your order, brings back your food | **Frontend** (React) | `client/` |
 | 🔥 **Kitchen**: does the real work | **Backend** (Node + Express) | `server/` |
-| 🧊 **Fridge**: where food is kept safe | **Database** (SQLite) | `server/tasks.db` |
+| 🧊 **Fridge**: where food is kept safe | **Database** (Turso / SQLite) | Turso online, or `server/tasks.db` locally |
 | 🎟️ **Wristband**: proves you paid to get in | **JWT token** | saved in your browser |
 
 You never walk into the kitchen yourself. You tell the waiter, the waiter tells the kitchen,
@@ -60,6 +63,8 @@ the kitchen goes to the fridge, and the waiter brings the answer back to your ta
 - **Express**: a small Node library that makes it easy to say "when someone visits *this* address, do *that*".
 - **API**: the menu of things the frontend is allowed to ask the backend for (like `GET /api/tasks`).
 - **SQLite**: a database that is just **one file** (`tasks.db`). Nothing to install or set up.
+- **Turso (libSQL)**: SQLite hosted on the internet. We use it in production so the data survives restarts and redeploys.
+- **async / await**: talking to the database takes a moment (it may be on another computer), so we `await` the answer before carrying on.
 - **SQL**: the language we use to talk to the database, e.g. `SELECT * FROM tasks`.
 - **JSON**: the plain-text format the frontend and backend use to send data to each other, e.g. `{"title": "Buy milk"}`.
 - **JWT (JSON Web Token)**: a signed "wristband" string that proves who you are, so you don't have to type your password every time.
@@ -91,7 +96,7 @@ Say you type **"Buy milk"** and click **Add**.
    ```sql
    INSERT INTO tasks (user_id, title) VALUES (1, 'Buy milk')
    ```
-   The task is now saved in the **fridge** (`server/tasks.db`, set up by `server/db.js`).
+   The task is now saved in the **fridge** (Turso, or `server/tasks.db` locally, set up by `server/db.js`).
 7. The backend reads the new row back and replies with status `201` (Created):
    ```json
    {"id": 1, "user_id": 1, "title": "Buy milk", "done": 0}
@@ -134,12 +139,12 @@ After you log in, the backend gives you a **token**. It's like a festival **wris
 - `README.md`: this guide.
 
 ### `server/` (the kitchen)
-- `server/index.js`: the Express server. Holds all the routes (register, login, and the task routes) plus the `auth` security guard.
-- `server/db.js`: opens the SQLite file and creates the `users` and `tasks` tables if they don't exist yet.
-- `server/.env`: settings: `PORT` (4000) and `JWT_SECRET` (the secret used to sign tokens). Not uploaded to GitHub because it holds a secret.
+- `server/index.js`: the Express server. Holds all the routes (register, login, and the task routes), the `auth` security guard, and an error handler that replies `500` if the database fails.
+- `server/db.js`: connects to Turso (or the local `tasks.db` file if no Turso settings are set) and creates the `users` and `tasks` tables if they don't exist yet.
+- `server/.env`: settings: `PORT` (4000), `JWT_SECRET` (the secret used to sign tokens), the Turso settings, and `CLIENT_ORIGIN`. Not uploaded to GitHub because it holds secrets.
 - `server/.env.example`: a template for `.env`. Copy it to `.env` the first time you set up.
 - `server/package.json`: lists the backend libraries and the `npm start` command.
-- `server/tasks.db`: the database file itself. It's created automatically the first time the server starts.
+- `server/tasks.db`: the local database file, used only when Turso isn't set up. It's created automatically the first time the server starts.
 
 ### `client/` (the waiter)
 - `client/index.html`: the single HTML page. It has an empty `<div id="root">` that React fills in.
@@ -149,7 +154,8 @@ After you log in, the backend gives you a **token**. It's like a festival **wris
 - `client/src/App.jsx`: the boss. If you have a token it shows Tasks, otherwise Login. Handles saving and clearing the token.
 - `client/src/Login.jsx`: the login/register form with a toggle to switch between them.
 - `client/src/Tasks.jsx`: the task list page. Add, tick, edit, delete, and logout.
-- `client/src/api.js`: one helper function that sends every request to the backend and attaches the token.
+- `client/src/api.js`: one helper function that sends every request to the backend and attaches the token. The backend address comes from `VITE_API_URL`, or `http://localhost:4000/api` if it isn't set.
+- `client/.env.example`: a template showing the `VITE_API_URL` setting.
 - `client/src/index.css`: all the styling for the whole app.
 
 ---
@@ -169,6 +175,7 @@ After you log in, the backend gives you a **token**. It's like a festival **wris
 - `400` Bad Request: you forgot something (e.g. an empty title, or the username is already taken).
 - `401` Unauthorized: wrong password, or a missing or bad token.
 - `404` Not Found: that task doesn't exist, or it isn't yours.
+- `500` Server Error: something broke on the server side (for example, the database couldn't be reached).
 
 ### Try the API from a terminal (optional)
 ```bash
@@ -188,4 +195,71 @@ curl http://localhost:4000/api/tasks -H "Authorization: Bearer PASTE_TOKEN_HERE"
 ---
 
 ## 🧹 Start fresh
-Want to wipe all users and tasks? Stop the server, delete `server/tasks.db`, and start it again. A new empty database is created automatically.
+Want to wipe all users and tasks **locally**? Stop the server, delete `server/tasks.db`, and start it again. A new empty database is created automatically.
+(This doesn't touch your Turso database online.)
+
+---
+
+## 🌍 Putting it online
+
+The live app is split across three services:
+
+| Part | Where it runs | Address |
+|---|---|---|
+| 🧑‍🍳 Frontend (`client/`) | **Vercel** | https://web-dev-ese-fgg5.vercel.app |
+| 🔥 Backend (`server/`) | **Render** (Web Service) | `https://<your-service>.onrender.com` |
+| 🧊 Database | **Turso** (hosted SQLite) | `libsql://<db-name>-<username>.turso.io` |
+
+> 🔒 **Never put real secret values in this README, in `.env.example`, or anywhere in Git.**
+> They only belong in the Render / Vercel dashboards and in your own local `server/.env`.
+
+### Step 1: Create the Turso database
+```bash
+brew install tursodatabase/tap/turso      # install the Turso CLI (Mac)
+turso auth signup                         # or: turso auth login
+turso db create taskmanager               # create the database
+turso db show taskmanager --url           # copy this → TURSO_DATABASE_URL
+turso db tokens create taskmanager        # copy this → TURSO_AUTH_TOKEN
+```
+You don't need to create any tables. The server creates `users` and `tasks` itself the first time it starts.
+
+### Step 2: Deploy the backend on Render
+1. On https://render.com, click **New → Web Service** and pick this GitHub repo.
+2. Fill in:
+   - **Root Directory:** `server`
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+3. Under **Environment Variables**, add:
+
+   | Key | What to put there |
+   |---|---|
+   | `JWT_SECRET` | A long random string. Make one with `openssl rand -hex 32` |
+   | `CLIENT_ORIGIN` | `https://web-dev-ese-fgg5.vercel.app` (no slash at the end) |
+   | `TURSO_DATABASE_URL` | The `libsql://...` address from Step 1 |
+   | `TURSO_AUTH_TOKEN` | The token from Step 1 (a long string starting with `eyJ`) |
+
+   Don't add `PORT`. Render sets it for you.
+4. Deploy. In the **Logs** you should see `Server running at ...`.
+   If you see `Could not connect to the database`, the Turso URL or token is wrong.
+
+### Step 3: Point the frontend at the backend (Vercel)
+1. In the Vercel project, go to **Settings → Environment Variables** and add:
+
+   | Key | Value |
+   |---|---|
+   | `VITE_API_URL` | `https://<your-service>.onrender.com/api` (note the `/api` at the end) |
+
+2. Make sure **Settings → Build and Deployment → Root Directory** is `client`.
+3. **Redeploy** (Deployments → ⋯ → Redeploy). `VITE_API_URL` is baked in when the site is built, so changing it does nothing until you redeploy.
+
+### Step 4: Check it works
+- Open `https://<your-service>.onrender.com/api/tasks` in a browser. You should see `{"error":"No token, please log in"}`. That means the backend is alive.
+- Open https://web-dev-ese-fgg5.vercel.app, register, and add a task. Refresh: the task should still be there.
+
+### Troubleshooting
+| What you see | Likely cause |
+|---|---|
+| First request takes about 30 seconds | Render's free plan puts the server to sleep when idle. It wakes up on the next request. |
+| "Failed to fetch" or a CORS error in the browser console | `CLIENT_ORIGIN` on Render doesn't exactly match the Vercel address, or `VITE_API_URL` is wrong or missing. Redeploy after fixing it. |
+| Frontend still calls `localhost:4000` | `VITE_API_URL` wasn't set when Vercel built the site. Set it and redeploy. |
+| `500 Something went wrong on the server` | Check Render's **Logs** for the real error. |

@@ -1,12 +1,14 @@
 // api.js - one small helper that every screen uses to talk to the backend
 
-const API_URL = 'http://localhost:4000/api'; // where the backend (kitchen) lives
+// Where the backend (kitchen) lives. On Vercel, set VITE_API_URL to the Render address,
+// e.g. https://my-api.onrender.com/api. Locally it falls back to localhost.
+const BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
 // Send a request to the backend and return the JSON answer
 export async function request(path, method = 'GET', body) {
   const token = localStorage.getItem('token'); // our saved login token (if any)
 
-  const response = await fetch(API_URL + path, {
+  const response = await fetch(BASE + path, {
     method: method,
     headers: {
       'Content-Type': 'application/json',                   // "I am sending JSON"
