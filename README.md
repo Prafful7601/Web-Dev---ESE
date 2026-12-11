@@ -3,6 +3,17 @@
 A tiny app where you can **sign up, log in, and keep your own to-do list**.
 Nobody else can see your tasks, only you.
 
+### 🔗 Live demo: **https://client-one-phi-21.vercel.app**
+
+| Part | Hosted on | Link |
+|---|---|---|
+| Frontend (React + Vite) | Vercel | https://client-one-phi-21.vercel.app |
+| Backend API (Node + Express) | Render | https://web-dev-ese.onrender.com/api |
+| Database (hosted SQLite / libSQL) | Turso | private |
+
+> The backend is on Render's free plan, so it goes to sleep when nobody uses it.
+> The **first** login after a break can take about 30 seconds. After that it's fast.
+
 ---
 
 ## 🚀 How to run it (do this first)
@@ -212,9 +223,9 @@ The live app is split across three services:
 
 | Part | Where it runs | Address |
 |---|---|---|
-| 🧑‍🍳 Frontend (`client/`) | **Vercel** | https://web-dev-ese-fgg5.vercel.app |
-| 🔥 Backend (`server/`) | **Render** (Web Service) | `https://<your-service>.onrender.com` |
-| 🧊 Database | **Turso** (hosted SQLite) | `libsql://<db-name>-<username>.turso.io` |
+| 🧑‍🍳 Frontend (`client/`) | **Vercel** | https://client-one-phi-21.vercel.app |
+| 🔥 Backend (`server/`) | **Render** (Web Service) | https://web-dev-ese.onrender.com |
+| 🧊 Database | **Turso** (hosted SQLite) | `libsql://...turso.io` (kept private) |
 
 > 🔒 **Never put real secret values in this README, in `.env.example`, or anywhere in Git.**
 > They only belong in the Render / Vercel dashboards and in your own local `server/.env`.
@@ -240,7 +251,7 @@ You don't need to create any tables. The server creates `users` and `tasks` itse
    | Key | What to put there |
    |---|---|
    | `JWT_SECRET` | A long random string. Make one with `openssl rand -hex 32` |
-   | `CLIENT_ORIGIN` | `https://web-dev-ese-fgg5.vercel.app` (no slash at the end) |
+   | `CLIENT_ORIGIN` | `https://client-one-phi-21.vercel.app` (no slash at the end) |
    | `TURSO_DATABASE_URL` | The `libsql://...` address from Step 1 |
    | `TURSO_AUTH_TOKEN` | The token from Step 1 (a long string starting with `eyJ`) |
 
@@ -253,14 +264,14 @@ You don't need to create any tables. The server creates `users` and `tasks` itse
 
    | Key | Value |
    |---|---|
-   | `VITE_API_URL` | `https://<your-service>.onrender.com/api` (note the `/api` at the end) |
+   | `VITE_API_URL` | `https://web-dev-ese.onrender.com/api` (note the `/api` at the end) |
 
 2. Make sure **Settings → Build and Deployment → Root Directory** is `client`.
 3. **Redeploy** (Deployments → ⋯ → Redeploy). `VITE_API_URL` is baked in when the site is built, so changing it does nothing until you redeploy.
 
 ### Step 4: Check it works
-- Open `https://<your-service>.onrender.com/api/tasks` in a browser. You should see `{"error":"No token, please log in"}`. That means the backend is alive.
-- Open https://web-dev-ese-fgg5.vercel.app, register, and add a task. Refresh: the task should still be there.
+- Open https://web-dev-ese.onrender.com/api/tasks in a browser. You should see `{"error":"No token, please log in"}`. That means the backend is alive.
+- Open https://client-one-phi-21.vercel.app, register, and add a task. Refresh: the task should still be there.
 
 ### Troubleshooting
 | What you see | Likely cause |
