@@ -1,99 +1,433 @@
 /* index.css - the only stylesheet in the app */
 
-body {
-  font-family: Arial, sans-serif;
-  background: #f2f4f7;
-  margin: 0;
-  padding: 40px 16px;
+/* ---------- Colours and sizes used everywhere (change them here) ---------- */
+:root {
+  --bg: #f8f8f6;          /* page background (warm off-white) */
+  --surface: #ffffff;     /* cards, top bar */
+  --border: #e6e5e1;      /* thin card borders */
+  --text: #1c1b19;        /* main text */
+  --muted: #6f6c66;       /* secondary text */
+  --primary: #4f46e5;     /* indigo: buttons, logo, accents */
+  --primary-dark: #4338ca;
+  --primary-soft: #eef0ff;/* light indigo: active tab, badges */
+  --track: #e7e6e3;       /* empty part of the progress bar */
+  --danger: #dc2626;
+  --success: #15803d;
+  --success-soft: #e9f7ee;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(28, 27, 25, 0.04), 0 2px 6px rgba(28, 27, 25, 0.04);
 }
 
-/* White box in the middle of the page */
-.card {
-  max-width: 420px;
-  margin: 0 auto;
-  background: white;
-  padding: 24px;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-h1 {
-  margin-top: 0;
-  font-size: 24px;
-}
-
-input {
-  display: block;
-  width: 100%;
-  padding: 8px;
-  margin-bottom: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+* {
   box-sizing: border-box; /* padding stays inside the width */
 }
 
-button {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 4px;
-  background: #3b82f6;
-  color: white;
-  cursor: pointer;
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Button that looks like a link (used for the Login/Register toggle) */
-button.link {
-  background: none;
-  color: #3b82f6;
-  padding: 0;
-  text-decoration: underline;
+h1,
+h2,
+h3 {
+  margin: 0;
+  letter-spacing: -0.01em;
 }
+
+h1 { font-size: 28px; font-weight: 700; }
+h2 { font-size: 17px; font-weight: 600; }
+h3 { font-size: 16px; font-weight: 600; }
+
+p { margin: 0; }
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
 
 .error {
-  color: #dc2626;
+  color: var(--danger);
+  font-size: 14px;
 }
 
-/* Title + Logout on one line */
-.header {
+/* ---------- Logo ---------- */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.logo-name {
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn:disabled { opacity: 0.6; cursor: default; }
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+.btn-outline { background: var(--surface); border-color: var(--border); }
+.btn-outline:hover { border-color: #cfcdc8; background: #fafaf9; }
+
+.btn-ghost {
+  height: 32px;
+  padding: 0 10px;
+  background: none;
+  color: var(--muted);
+}
+.btn-ghost:hover { background: #f1f0ed; color: var(--text); }
+.btn-ghost.danger:hover { background: #fdecec; color: var(--danger); }
+
+.btn-block { width: 100%; }
+
+/* A button that looks like a link */
+.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  font-weight: 500;
+  cursor: pointer;
+}
+.link:hover { text-decoration: underline; }
+
+/* Keyboard users see a clear ring on whatever is focused */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(28, 27, 25, 0.04);
+}
+
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tab {
+  height: 34px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--primary-soft); color: var(--primary-dark); }
+
+.user {
+  margin-left: auto; /* push to the right edge */
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ---------- Page layout ---------- */
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 40px 0 14px;
+}
+
+/* White card used all over the app */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.banner { margin-bottom: 16px; }
+
+/* ---------- Dashboard ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 22px;
+  border-left: 4px solid var(--primary); /* the indigo stripe on the left */
+}
+
+.stat strong {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-card { padding: 22px 20px; }
+
+.progress-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 12px;
 }
 
-/* Input + Add button on one line */
-.row {
+.progress-value {
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+/* "No tasks yet" box */
+.empty {
+  padding: 48px 24px;
+  text-align: center;
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
+.empty .btn { margin-top: 14px; }
 
-.row input {
-  margin-bottom: 0;
-}
-
-ul {
+/* ---------- Task list ---------- */
+.task-list {
   list-style: none;
-  padding: 0;
+  margin: 0;
+  padding: 4px 0;
 }
 
-li {
+.task {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid #eee;
+  gap: 12px;
+  padding: 10px 12px 10px 20px;
 }
 
-li input {
-  width: auto;
-  margin: 0;
-}
+.task + .task { border-top: 1px solid #efeeeb; }
 
-li span {
+.task-main {
   flex: 1; /* title takes up the remaining space */
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
 }
+
+.task-main input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-title { overflow-wrap: anywhere; }
 
 /* Completed tasks get a line through them */
-.done {
+.task-title.done {
   text-decoration: line-through;
-  color: #999;
+  color: var(--muted);
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+.badge-done { background: var(--success-soft); color: var(--success); }
+
+.task-actions { display: flex; gap: 2px; }
+
+/* All / Pending / Done buttons on the Tasks page */
+.filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.chip {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+.chip:hover { color: var(--text); }
+.chip.active { background: var(--primary-soft); border-color: transparent; color: var(--primary-dark); }
+
+/* ---------- Forms ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.field input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 400;
+  font-size: 15px;
+}
+.field input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+/* ---------- Login page ---------- */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 32px 28px;
+}
+
+.auth-card h1 { font-size: 22px; margin-bottom: 4px; }
+.auth-card > .muted { margin-bottom: 24px; }
+.auth-card .error { margin: -4px 0 12px; }
+.auth-switch { margin-top: 20px; text-align: center; font-size: 14px; }
+
+/* ---------- Add / edit dialog ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 27, 25, 0.35);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 10;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+}
+.dialog h2 { margin-bottom: 18px; }
+.dialog .error { margin: -4px 0 12px; }
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- Small screens (phones) ---------- */
+@media (max-width: 640px) {
+  .topbar-inner { flex-wrap: wrap; gap: 12px; padding: 10px 16px; }
+  .tabs { order: 3; width: 100%; }
+  .user .muted { display: none; }
+  .container { padding: 24px 16px 48px; }
+  h1 { font-size: 24px; }
+  .stats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { padding: 14px; }
+  .stat strong { font-size: 24px; }
+  .task { flex-wrap: wrap; padding: 10px 12px 10px 16px; }
+  .badge { display: none; }
 }

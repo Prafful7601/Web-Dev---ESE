@@ -77,9 +77,9 @@ the kitchen goes to the fridge, and the waiter brings the answer back to your ta
 
 ## ➕ What happens when I click "Add task"? (step by step)
 
-Say you type **"Buy milk"** and click **Add**.
+Say you click **Add task**, type **"Buy milk"** in the pop-up box, and click **Add task** again.
 
-1. **`client/src/Tasks.jsx`**: the `handleAdd` function runs. It stops the page from reloading (`e.preventDefault()`).
+1. **`client/src/TaskDialog.jsx`**: `handleSubmit` runs. It stops the page from reloading (`e.preventDefault()`) and hands the title to `handleSave` in **`client/src/Workspace.jsx`**.
 2. It calls `request('/tasks', 'POST', { title: 'Buy milk' })` from **`client/src/api.js`**.
 3. **`api.js`** takes your token out of `localStorage` and sends this to the backend using `fetch()`:
    ```
@@ -101,8 +101,8 @@ Say you type **"Buy milk"** and click **Add**.
    ```json
    {"id": 1, "user_id": 1, "title": "Buy milk", "done": 0}
    ```
-8. Back in **`Tasks.jsx`**, the input box is cleared and `loadTasks()` asks the backend for the full list again (`GET /api/tasks`).
-9. The new list is put into React state with `setTasks(data)`. React notices the change and **redraws the list**. "Buy milk" appears on your screen. ✨
+8. Back in **`Workspace.jsx`**, the pop-up closes and `loadTasks()` asks the backend for the full list again (`GET /api/tasks`).
+9. The new list is put into React state with `setTasks(data)`. React notices the change and **redraws the page**. "Buy milk" appears in the list, and the Dashboard numbers update. ✨
 
 Ticking the checkbox, editing, and deleting work the same way. They just use `PUT` or `DELETE` instead of `POST`.
 
@@ -125,11 +125,11 @@ After you log in, the backend gives you a **token**. It's like a festival **wris
 
 ### How does the app know who I am?
 1. You log in → backend checks your password → sends back a token.
-2. `App.jsx` saves the token in **localStorage** (so a refresh doesn't log you out) and switches to the Tasks page.
+2. `App.jsx` saves the token (and your username, for the top bar) in **localStorage** so a refresh doesn't log you out, then shows the app.
 3. Every request after that carries the token in the header: `Authorization: Bearer <token>`.
 4. The `auth` middleware reads it, checks the signature, and finds your user id inside.
 5. Every task query says `WHERE user_id = <your id>`, so **you only ever see your own tasks**.
-6. **Logout** just deletes the token from localStorage. No wristband means no entry.
+6. **Log out** just deletes the token from localStorage. No wristband means no entry.
 
 ---
 
@@ -151,9 +151,15 @@ After you log in, the backend gives you a **token**. It's like a festival **wris
 - `client/vite.config.js`: tells Vite we're using React and to run on port 5173.
 - `client/package.json`: lists the frontend libraries and the `npm run dev` command.
 - `client/src/main.jsx`: the starting point. Draws `<App />` into the page and loads the CSS.
-- `client/src/App.jsx`: the boss. If you have a token it shows Tasks, otherwise Login. Handles saving and clearing the token.
-- `client/src/Login.jsx`: the login/register form with a toggle to switch between them.
-- `client/src/Tasks.jsx`: the task list page. Add, tick, edit, delete, and logout.
+- `client/public/logo.svg`: the app logo, shown in the browser tab.
+- `client/src/App.jsx`: the boss. If you have a token it shows the app (`Workspace`), otherwise Login. Handles saving and clearing the token.
+- `client/src/Login.jsx`: the login/register page with a toggle to switch between them.
+- `client/src/Logo.jsx`: the purple "T" badge and the "TaskTrack" name, used in the top bar and on the login page.
+- `client/src/Workspace.jsx`: everything after you log in. The top bar (logo, Dashboard/Tasks tabs, Log out), loads your tasks, and the add/tick/edit/delete actions.
+- `client/src/Dashboard.jsx`: the overview page. Total/Pending/Done cards, completion rate bar, and your 5 most recent tasks.
+- `client/src/Tasks.jsx`: the full task list, with All / Pending / Done filters.
+- `client/src/TaskList.jsx`: the white card with one row per task (checkbox, title, status badge, Edit, Delete). Used by both pages.
+- `client/src/TaskDialog.jsx`: the pop-up box for adding or renaming a task.
 - `client/src/api.js`: one helper function that sends every request to the backend and attaches the token. The backend address comes from `VITE_API_URL`, or `http://localhost:4000/api` if it isn't set.
 - `client/.env.example`: a template showing the `VITE_API_URL` setting.
 - `client/src/index.css`: all the styling for the whole app.
